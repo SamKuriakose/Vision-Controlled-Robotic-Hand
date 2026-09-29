@@ -1,6 +1,8 @@
 import cv2
 import mediapipe as mp
 import mediapipe.python.solutions.hands as mp_hands
+import mediapipe.python.solutions.drawing_utils as drawing
+import mediapipe.python.solutions.drawing_styles as drawing_styles
 
 #Initialize Hands model
 hands = mp_hands.Hands(
@@ -23,13 +25,23 @@ while camera.isOpened():
 
     frame = cv2.flip(frame, 1) #Inverts camera frame
     rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)  #Converts frame from BGR to RGB
-    results = hands.process(rgb_frame)
+    hands_detected = hands.process(rgb_frame)
 
-    if results.multi_hand_landmarks:
-        print("Hand Detected!")
+    #If hands are deteched, draw landmarks and connections on frame
+    if hands_detected.multi_hand_landmarks:
+        for hand_landmarks in hands_detected.multi_hand_landmarks:
+            drawing.draw_landmarks(
+                frame,
+                hand_landmarks,
+                mp_hands.HAND_CONNECTIONS,
+                drawing_styles.get_default_hand_landmarks_style(),
+                drawing_styles.get_default_hand_connections_style(),
+            )
 
+    #Display frame with annotations
     cv2.imshow("Robotic Hand Camera", frame)
 
+    #Exit loop if 'q' key is pressed
     if cv2.waitKey(1) & 0xFF == ord("q"):
         break
 
