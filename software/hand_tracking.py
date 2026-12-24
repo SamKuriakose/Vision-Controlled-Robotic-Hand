@@ -37,6 +37,11 @@ finger_joints = {
         "MCP": [0, 17, 18],
         "PIP": [17, 18, 19],
         "DIP": [18, 19, 20]
+    },
+    "Thumb":{
+        "CMC": [0, 1, 2],
+        "MCP": [1, 2, 3],
+        "IP": [2, 3, 4]
     }
 }
 
@@ -75,6 +80,8 @@ while camera.isOpened():
                             world_points[b],
                             world_points[c]
                         )
+                thumb_to_pinky = np.linalg.norm(np.array(world_points[4]) -np.array(world_points[17]))
+                print("Thumb Distance:", round(thumb_to_pinky * 100, 1))
                 print(finger_angles)
             
             drawing.draw_landmarks(
