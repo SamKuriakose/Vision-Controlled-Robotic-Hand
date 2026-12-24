@@ -3,6 +3,8 @@ import mediapipe as mp
 import mediapipe.python.solutions.hands as mp_hands
 import mediapipe.python.solutions.drawing_utils as drawing
 import mediapipe.python.solutions.drawing_styles as drawing_styles
+import numpy as np
+from joint_angle_calc import calculate_angle
 
 #Initialize Hands model
 hands = mp_hands.Hands(
@@ -14,6 +16,14 @@ hands = mp_hands.Hands(
 
 #Open camera
 camera = cv2.VideoCapture(0)
+
+finger_joints = {
+    "Index": [5, 6, 7],
+    "Middle": [9, 10, 11], 
+    "Ring": [13, 14, 15],
+    "Pinky": [17, 18, 19],
+    "Thumb": [2, 3, 4]
+}
 
 while camera.isOpened():
     success, frame = camera.read()  #Read a frame from camera
@@ -30,6 +40,26 @@ while camera.isOpened():
     #If hands are deteched, draw landmarks and connections on frame
     if hands_detected.multi_hand_landmarks:
         for hand_landmarks in hands_detected.multi_hand_landmarks:
+            landmarks = []
+            for landmark_id, landmark in enumerate(hand_landmarks.landmark):
+                landmarks.append([landmark.x, landmark.y, landmark.z])
+
+            if hands_detected.multi_hand_world_landmarks:
+                world_landmarks = hands_detected.multi_hand_world_landmarks[0]
+                
+                world_points = []
+                for landmark in world_landmarks.landmark:
+                    world_points.append([landmark.x, landmark.y, landmark.z])
+
+                finger_angles = {}
+                for finger, (a,b,c) in finger_joints.items():
+                    finger_angles[finger] = calculate_angle(
+                        world_points[a],
+                        world_points[b],
+                        world_points[c]
+                    )
+                print(finger_angles)
+            
             drawing.draw_landmarks(
                 frame,
                 hand_landmarks,
