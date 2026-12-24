@@ -18,11 +18,26 @@ hands = mp_hands.Hands(
 camera = cv2.VideoCapture(0)
 
 finger_joints = {
-    "Index": [5, 6, 7],
-    "Middle": [9, 10, 11], 
-    "Ring": [13, 14, 15],
-    "Pinky": [17, 18, 19],
-    "Thumb": [2, 3, 4]
+    "Index":{
+        "MCP": [0, 5, 6],
+        "PIP": [5, 6, 7],
+        "DIP": [6, 7, 8]
+    },
+    "Middle":{
+        "MCP": [0, 9, 10],
+        "PIP": [9, 10, 11],
+        "DIP": [10, 11, 12]
+    }, 
+    "Ring":{
+        "MCP": [0, 13, 14],
+        "PIP": [13, 14, 15],
+        "DIP": [14, 15, 16]
+    },
+    "Pinky":{
+        "MCP": [0, 17, 18],
+        "PIP": [17, 18, 19],
+        "DIP": [18, 19, 20]
+    }
 }
 
 while camera.isOpened():
@@ -52,12 +67,14 @@ while camera.isOpened():
                     world_points.append([landmark.x, landmark.y, landmark.z])
 
                 finger_angles = {}
-                for finger, (a,b,c) in finger_joints.items():
-                    finger_angles[finger] = calculate_angle(
-                        world_points[a],
-                        world_points[b],
-                        world_points[c]
-                    )
+                for finger, joints in finger_joints.items():
+                    finger_angles[finger] = {}
+                    for joint, (a,b,c) in joints.items():
+                        finger_angles[finger][joint] = calculate_angle(
+                            world_points[a],
+                            world_points[b],
+                            world_points[c]
+                        )
                 print(finger_angles)
             
             drawing.draw_landmarks(
