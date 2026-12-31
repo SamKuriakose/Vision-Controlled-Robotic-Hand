@@ -6,6 +6,16 @@ import mediapipe.python.solutions.drawing_styles as drawing_styles
 import numpy as np
 from joint_angle_calc import calculate_angle
 
+def calculate_finger_curl(joint_angles):
+    if None in joint_angles.values():
+        return None
+
+    total_flexion = 0
+    for angle in joint_angles.values():
+        total_flexion += 180 - angle
+
+    return round(total_flexion, 1)
+
 #Initialize Hands model
 hands = mp_hands.Hands(
     static_image_mode=False,    #Set to False for processing video frames 
@@ -80,9 +90,21 @@ while camera.isOpened():
                             world_points[b],
                             world_points[c]
                         )
+
+                finger_flexion = {}
+                thumb_joints = {
+                    "MCP": finger_angles["Thumb"]["MCP"],
+                    "IP": finger_angles["Thumb"]["IP"]
+                }
+                for finger, joints in finger_angles.items():
+                    if finger != "Thumb":
+                        finger_flexion[finger] = calculate_finger_curl(joints)
+                thumb_flexion = calculate_finger_curl(thumb_joints)
+                print(finger_flexion)
+                print("Thumb Flexion:", thumb_flexion)
+
                 thumb_to_pinky = np.linalg.norm(np.array(world_points[4]) -np.array(world_points[17]))
                 print("Thumb Distance:", round(thumb_to_pinky * 100, 1))
-                print(finger_angles)
             
             drawing.draw_landmarks(
                 frame,
